@@ -1,14 +1,15 @@
 import json
-import time
+import os
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
  
 # System 1: Execution Harness
+ 
 BASE_DIR = Path(__file__).parent
 STATE_DIR = BASE_DIR / "data"
 TRACE_FILE = BASE_DIR / "execution_trace.jsonl"
  
-STATE_DIR.mkdir(exist_ok=True)
+STATE_DIR.mkdir(parents=True, exist_ok=True)
  
 TASKS = [
     {
@@ -30,44 +31,67 @@ TASKS = [
  
  
 def load_state(task_id):
-    """Load previously saved state for an individual task."""
+    """Load and validate an individual task state."""
+ 
     file_path = STATE_DIR / f"{task_id}.json"
  
-    if file_path.exists():
-        with open(file_path, "r") as file:
-            return json.load(file)
+    if not file_path.exists():
+        return {
+            "task_id": task_id,
+            "completed_steps": [],
+            "status": "pending"
+        }
  
-    return {
-        "task_id": task_id,
-        "completed_steps": [],
-        "status": "pending"
-    }
+    with open(file_path, "r", encoding="utf-8") as file:
+        state = json.load(file)
+ 
+    if (
+        state.get("task_id") != task_id
+        or not isinstance(state.get("completed_steps"), list)
+        or state.get("status") not in
+        ("pending", "running", "failed", "completed")
+    ):
+        raise ValueError(f"Invalid state file for {task_id}")
+ 
+    return state
  
  
 def save_state(state):
-    """Save task state independently and safely."""
+    """Save task state atomically."""
+ 
     file_path = STATE_DIR / f"{state['task_id']}.json"
     temp_path = STATE_DIR / f"{state['task_id']}.tmp"
  
-    with open(temp_path, "w") as file:
+    with open(temp_path, "w", encoding="utf-8") as file:
         json.dump(state, file, indent=4)
         file.flush()
+        os.fsync(file.fileno())
  
-    temp_path.replace(file_path)
+    os.replace(temp_path, file_path)
  
  
 def record_trace(task_id, turn, status, stop_reason):
-    """Record execution details for every turn."""
+    """Record every execution event."""
+ 
     trace = {
         "task_id": task_id,
         "turn": turn,
         "status": status,
         "stop_reason": stop_reason,
-        "timestamp": datetime.now().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
  
-    with open(TRACE_FILE, "a") as file:
+    with open(TRACE_FILE, "a", encoding="utf-8") as file:
         file.write(json.dumps(trace) + "\n")
+ 
+ 
+def execute_step(task, step):
+    """
+    Execute one task step.
+    Replace this demonstration logic with actual task operations.
+    """
+ 
+    print(f"Executing: {task['name']} - {step}")
  
  
 def execute_task(task):
@@ -78,7 +102,14 @@ def execute_task(task):
  
     if state["status"] == "completed":
         print(f"[SKIPPED] {task['name']} already completed.")
-        return
+ 
+        record_trace(
+            task_id,
+            0,
+            "skipped",
+            "task_already_completed"
+        )
+        return state["status"]
  
     print(f"\n[RUNNING] {task['name']}")
  
@@ -88,21 +119,22 @@ def execute_task(task):
     for turn, step in enumerate(task["steps"], start=1):
  
         if step in state["completed_steps"]:
-         record_trace(
-          task_id,
-          turn,
-          "skipped",
-          "already_completed"
-         )
+            print(f"[RESUMED] Skipping completed step: {step}")
+ 
+            record_trace(
+                task_id,
+                turn,
+                "skipped",
+                "already_completed"
+            )
             continue
  
         try:
-            print(f"Turn {turn}: {step}")
+            execute_step(task, step)
  
-            # Execute the current step
-            time.sleep(1)
+            if step not in state["completed_steps"]:
+                state["completed_steps"].append(step)
  
-            state["completed_steps"].append(step)
             save_state(state)
  
             record_trace(
@@ -113,7 +145,6 @@ def execute_task(task):
             )
  
         except Exception as error:
- 
             state["status"] = "failed"
             save_state(state)
  
@@ -125,7 +156,7 @@ def execute_task(task):
             )
  
             print(f"[ERROR] {error}")
-            return
+            return state["status"]
  
     state["status"] = "completed"
     save_state(state)
@@ -139,22 +170,28 @@ def execute_task(task):
  
     print(f"[SUCCESS] {task['name']} completed.")
  
+    return state["status"]
+ 
  
 def run_harness():
-    """Coordinate execution and recovery of all tasks."""
+    """Coordinate sequential execution and recovery."""
  
     print("=== SYSTEM 1: EXECUTION HARNESS ===")
  
+    summary = {}
+ 
     for task in TASKS:
-        execute_task(task)
+        summary[task["id"]] = execute_task(task)
  
     print("\n=== EXECUTION SUMMARY ===")
  
     for task in TASKS:
-        state = load_state(task["id"])
-        print(f"{task['name']}: {state['status']}")
+        status = summary[task["id"]]
+        print(f"{task['name']}: {status}")
  
     print("\nExecution harness completed.")
+ 
+    return summary
  
  
 if __name__ == "__main__":
