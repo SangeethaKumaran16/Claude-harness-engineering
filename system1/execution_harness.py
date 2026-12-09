@@ -88,6 +88,12 @@ def execute_task(task):
     for turn, step in enumerate(task["steps"], start=1):
  
         if step in state["completed_steps"]:
+         record_trace(
+          task_id,
+          turn,
+          "skipped",
+          "already_completed"
+         )
             continue
  
         try:
