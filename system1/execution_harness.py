@@ -45,11 +45,15 @@ def load_state(task_id):
  
  
 def save_state(state):
-    """Save task state independently."""
+    """Save task state independently and safely."""
     file_path = STATE_DIR / f"{state['task_id']}.json"
+    temp_path = STATE_DIR / f"{state['task_id']}.tmp"
  
-    with open(file_path, "w") as file:
+    with open(temp_path, "w") as file:
         json.dump(state, file, indent=4)
+        file.flush()
+ 
+    temp_path.replace(file_path)
  
  
 def record_trace(task_id, turn, status, stop_reason):
