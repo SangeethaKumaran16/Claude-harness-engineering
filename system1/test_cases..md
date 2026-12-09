@@ -1,129 +1,43 @@
-System 1 – Execution Harness: 30 Test Cases
-Purpose: Validate the mentor's System 1 requirements: sequential task execution, independent task state, persistence, crash recovery/resume, skipping completed work, execution status, trace logging, stop reasons and execution summary.
-Test framework: pytest (the repository's requirement.txt lists pytest).
-Test case matrix
-Test ID
-Scenario
-Test steps
-Expected result
-TC-01
-New task state
-Load a task with no state JSON file.
-Returns pending status and an empty completed_steps list.
-TC-02
-Load saved state
-Create a valid task JSON file and load it.
-Returns the saved values correctly.
-TC-03
-Separate task files
-Save state for task_A and task_B.
-Creates separate JSON files for both tasks.
-TC-04
-State round trip
-Save a state and load it again.
-Loaded state matches the saved state.
-TC-05
-Temporary-file cleanup
-Save a state using the temporary-file approach.
-Final JSON exists; temporary file is not left behind.
-TC-06
-Valid trace JSON
-Write one trace record.
-The JSONL line can be parsed as JSON.
-TC-07
-Required trace fields
-Inspect a written trace record.
-Contains task_id, turn, status, stop_reason and timestamp.
-TC-08
-Trace timestamp
-Parse the timestamp from a trace record.
-Timestamp is valid ISO date-time text.
-TC-09
-Sequential steps
-Execute a task with three steps.
-All steps execute in their configured order.
-TC-10
-Persist each step
-Execute a two-step task and reload state.
-Both completed steps are saved.
-TC-11
-Task completion
-Execute all steps in a task.
-Task status becomes completed.
-TC-12
-Success trace per step
-Execute a two-step task.
-Each successful step has a success trace record.
-TC-13
-Task completion trace
-Execute a one-step task.
-A completed record with task_completed stop reason is written.
-TC-14
-Skip completed step
-Pre-save the first step as completed, then execute the task.
-First step is skipped; remaining step executes.
-TC-15
-Skip completed task
-Pre-save task status as completed, then execute it.
-Task is reported as already completed.
-TC-16
-No execution for completed task
-Make step execution fail if called, then execute a completed task.
-No step is executed again.
-TC-17
-Failure status
-Simulate an exception during a step.
-Task status becomes failed.
-TC-18
-Failure trace
-Simulate a step exception.
-Trace contains failed status and execution_error stop reason.
-TC-19
-Do not persist failed step
-Fail during the first step.
-Failed step is not added to completed_steps.
-TC-20
-Resume after interruption
-Complete step one, fail on step two, then rerun.
-Rerun skips step one and resumes from step two.
-TC-21
-State isolation
-Execute task_A and inspect task_B state.
-Executing task_A does not modify task_B state.
-TC-22
-Task orchestration order
-Run three configured tasks.
-Tasks are passed for execution in configured order.
-TC-23
-Execution summary
-Run two tasks to completion.
-Summary displays the status of each task.
-TC-24
-Repeated harness run
-Run the same harness twice with persisted state.
-Completed steps are not executed again on the second run.
-TC-25
-Trace append behavior
-Write two trace records.
-Both records remain in the JSONL file.
-TC-26
-Empty task
-Execute a task with no steps.
-Task completes without a step execution.
-TC-27
-Reload completed state
-Complete a task and reload its JSON state.
-Completed steps and completed status remain saved.
-TC-28
-First-run state creation
-Execute a task with no existing state file.
-A new task state JSON file is created.
-TC-29
-Corrupted state JSON
-Create an invalid JSON state file and load it.
-Current code's JSON decoding behavior is exposed; robust recovery should be reviewed.
-TC-30
-Trace task and turn identity
-Execute a three-step task and inspect success records.
-Each success record has the correct task ID and turn number.
-has context menu
+# System 1 - Execution Harness
+## Test Cases
+ 
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC01 | Execute first task | First task starts successfully | Not tested | Not Run |
+| TC02 | Execute multiple tasks | Tasks execute sequentially | Not tested | Not Run |
+| TC03 | Verify task IDs | Each task has a unique ID | Not tested | Not Run |
+| TC04 | Verify task names | Correct task names are displayed | Not tested | Not Run |
+| TC05 | Verify task steps | All configured steps are processed | Not tested | Not Run |
+| TC06 | Create state directory | Data directory is created | Not tested | Not Run |
+| TC07 | Save task state | Task state is saved in JSON | Not tested | Not Run |
+| TC08 | Update task status | Status changes after execution | Not tested | Not Run |
+| TC09 | Verify completed state | Completed task is marked correctly | Not tested | Not Run |
+| TC10 | Verify separate task files | Each task maintains independent state | Not tested | Not Run |
+| TC11 | Simulate interruption | Execution stops safely | Not tested | Not Run |
+| TC12 | Restart after interruption | Harness resumes execution | Not tested | Not Run |
+| TC13 | Resume incomplete task | Incomplete task continues | Not tested | Not Run |
+| TC14 | Recover saved state | Previous state is loaded | Not tested | Not Run |
+| TC15 | Verify recovery consistency | Saved progress is preserved | Not tested | Not Run |
+| TC16 | Skip completed task | Completed task is not repeated | Not tested | Not Run |
+| TC17 | Resume pending task | Pending task gets executed | Not tested | Not Run |
+| TC18 | Multiple completed tasks | All completed tasks are skipped | Not tested | Not Run |
+| TC19 | Mixed task statuses | Only unfinished tasks execute | Not tested | Not Run |
+| TC20 | Verify recovery sequence | Tasks resume in correct order | Not tested | Not Run |
+| TC21 | Handle task exception | Execution error is handled | Not tested | Not Run |
+| TC22 | Record failure reason | Failure reason is captured | Not tested | Not Run |
+| TC23 | Verify error status | Failed task status is updated | Not tested | Not Run |
+| TC24 | Continue after recovery | Remaining tasks can execute | Not tested | Not Run |
+| TC25 | Invalid state data | Invalid state is handled safely | Not tested | Not Run |
+| TC26 | Generate execution trace | Trace file is created | Not tested | Not Run |
+| TC27 | Verify trace fields | Required execution details are recorded | Not tested | Not Run |
+| TC28 | Verify timestamps | Execution timestamps are recorded | Not tested | Not Run |
+| TC29 | Verify stop reasons | Stop reason is recorded for each turn | Not tested | Not Run |
+| TC30 | Generate execution summary | Summary displays task execution status | Not tested | Not Run |
+ 
+## Test Execution Summary
+ 
+- Total Test Cases: 30
+- Passed: Pending verification
+- Failed: Pending verification
+- Not Run: 30
+- Overall Status: Pending verification
